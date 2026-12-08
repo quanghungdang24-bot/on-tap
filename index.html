@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thiết kế giao diện web</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --bg-panel: rgba(13, 22, 38, 0.88);
+      --ice-primary: #00f0ff;
+      --ice-secondary: #38bdf8;
+      --ice-dim: rgba(0, 240, 255, 0.14);
+      --ice-border: rgba(0, 240, 255, 0.32);
+      --text-main: #f0f9ff;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(0, 240, 255, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(56, 189, 248, 0.08) 0%, transparent 40%),
+        linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+    }
+
+    .container {
+      max-width: 1050px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .header h1 {
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #ffffff 20%, var(--ice-primary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--ice-border);
+      border-radius: 20px;
+      padding: 32px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 0 24px rgba(0, 240, 255, 0.04);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .setup-box {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .player-input-card {
+      background: rgba(10, 18, 32, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 24px;
+      transition: all 0.25s ease;
+    }
+
+    .player-input-card:focus-within {
+      border-color: var(--ice-primary);
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .player-input-card label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ice-secondary);
+      margin-bottom: 8px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .player-input-card input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: #fff;
+      font-size: 1rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .player-input-card input:focus {
+      border-color: var(--ice-primary);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 16px 28px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #03131a;
+      background: linear-gradient(135deg, var(--ice-primary), #38bdf8);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 0 25px rgba(0, 240, 255, 0.35);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 35px rgba(0, 240, 255, 0.6);
+      filter: brightness(1.08);
+    }
+
+    .quiz-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.18);
+      margin-bottom: 24px;
+    }
+
+    .active-player-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .mini-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.25), rgba(56, 189, 248, 0.1));
+      border: 2px solid var(--ice-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: var(--ice-primary);
+      font-size: 1.05rem;
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+    }
+
+    .player-meta h3 {
+      font-size: 1.15rem;
+      color: #fff;
+    }
+
+    .stats-pills {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid var(--ice-border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      color: var(--ice-primary);
+    }
+
+    .timer-pill {
+      background: rgba(0, 240, 255, 0.14);
+      border: 1px solid var(--ice-primary);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fff;
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.25);
+    }
+
+    .timer-pill.low {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--danger);
+      color: #fca5a5;
+      box-shadow: 0 0 16px rgba(239, 68, 68, 0.35);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 28px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0284c7, var(--ice-primary));
+      box-shadow: 0 0 12px var(--ice-primary);
+      transition: width 0.35s ease;
+    }
+
+    .question-text {
+      font-size: 1.22rem;
+      font-weight: 700;
+      line-height: 1.55;
+      margin-bottom: 22px;
+      color: #f8fafc;
+    }
+
+    .options-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      text-align: left;
+      padding: 15px 18px;
+      background: rgba(15, 25, 45, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 14px;
+      color: var(--text-main);
+      font-size: 0.98rem;
+      line-height: 1.45;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--ice-primary);
+      background: rgba(0, 240, 255, 0.08);
+      transform: translateX(4px);
+    }
+
+    .option-key {
+      min-width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: rgba(0, 240, 255, 0.12);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      color: var(--ice-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .option-btn.correct {
+      border-color: var(--success);
+      background: rgba(16, 185, 129, 0.18);
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.25);
+    }
+
+    .option-btn.correct .option-key {
+      background: var(--success);
+      color: #041f15;
+      border-color: var(--success);
+    }
+
+    .option-btn.wrong {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.18);
+    }
+
+    .option-btn.wrong .option-key {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+
+    .explanation-box {
+      margin-top: 22px;
+      padding: 18px 20px;
+      border-radius: 14px;
+      background: rgba(8, 16, 30, 0.95);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      box-shadow: inset 0 0 18px rgba(0, 240, 255, 0.05);
+    }
+
+    .explanation-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .explanation-body {
+      font-size: 0.94rem;
+      line-height: 1.6;
+      color: #cbd5e1;
+      margin-bottom: 16px;
+    }
+
+    .summary-card {
+      text-align: center;
+      padding: 16px 12px;
+    }
+
+    .summary-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: var(--ice-dim);
+      border: 1px solid var(--ice-border);
+      color: var(--ice-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .summary-score {
+      font-size: clamp(2.4rem, 6vw, 3.6rem);
+      font-weight: 800;
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      margin: 8px 0;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin: 24px 0 28px;
+    }
+
+    .summary-item {
+      background: rgba(10, 18, 32, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .summary-item .label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      margin-bottom: 6px;
+    }
+
+    .summary-item .val {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--ice-primary);
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>Thiết kế giao diện web</h1>
+    </header>
+
+    <section id="setup-screen" class="panel">
+      <div class="setup-box">
+        <div class="player-input-card">
+          <label for="p1">Nhập tên</label>
+          <input type="text" id="p1" placeholder="Tên người chơi" value="" />
+        </div>
+        <button class="btn-primary" onclick="startArena()">BẮT ĐẦU</button>
+      </div>
+    </section>
+
+    <section id="quiz-screen" class="panel hidden">
+      <div class="quiz-topbar">
+        <div class="active-player-info">
+          <div class="mini-avatar" id="q-avatar">AT</div>
+          <div class="player-meta">
+            <h3 id="q-player-name">Hồ Anh Tuấn</h3>
+          </div>
+        </div>
+        <div class="stats-pills">
+          <div class="stat-pill" id="q-counter">1 / 80</div>
+          <div class="stat-pill" id="q-score">0,0 điểm</div>
+          <div class="timer-pill" id="q-timer">30s</div>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="q-progress"></div>
+      </div>
+
+      <div class="question-text" id="q-text"></div>
+      <div class="options-list" id="q-options"></div>
+
+      <div id="explanation-box" class="explanation-box hidden">
+        <div class="explanation-header">
+          <span id="exp-points">+1,0 điểm</span>
+          <span id="exp-correct-label" style="color: var(--ice-primary);">ĐÁP ÁN ĐÚNG</span>
+        </div>
+        <div class="explanation-body" id="exp-text"></div>
+        <button class="btn-primary" id="btn-next-q" onclick="goNextQuestion()">CÂU TIẾP THEO</button>
+      </div>
+    </section>
+
+    <section id="result-screen" class="panel hidden">
+      <div class="summary-card">
+        <div class="summary-badge" id="res-name">HỒ ANH TUẤN</div>
+        <div class="summary-score" id="res-score">0,0 điểm</div>
+        <div style="color: var(--text-muted); font-size: 0.95rem;">Hoàn thành 80 câu hỏi trắc nghiệm</div>
+
+        <div class="summary-grid">
+          <div class="summary-item">
+            <div class="label">SỐ CÂU ĐÚNG</div>
+            <div class="val" id="res-correct">0 / 80</div>
+          </div>
+          <div class="summary-item">
+            <div class="label">TỶ LỆ CHÍNH XÁC</div>
+            <div class="val" id="res-accuracy">0%</div>
+          </div>
+          <div class="summary-item">
+            <div class="label">ĐIỂM TỐI ĐA</div>
+            <div class="val">80,0</div>
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="location.reload()">CHƠI LẠI (TRỘN MỚI)</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const TOTAL_QUESTIONS = 80;
+
+    const QUESTION_BANK = [
+      ["Sự khác biệt cốt lõi nhất giữa UI và UX trong thiết kế web là gì?", ["UI là phần giao diện trực quan tương tác, còn UX là trải nghiệm tổng thể", "UI là sơ đồ luồng thao tác người dùng, còn UX là màu sắc và biểu tượng", "UI chỉ dành cho thiết kế app điện thoại, còn UX dành cho thiết kế web", "UI là mã nguồn hiển thị trình duyệt, còn UX là tốc độ máy chủ chủ đạo"], 0, "Đúng vì UI gắn với giao diện trực quan còn UX bao trùm toàn bộ trải nghiệm. Ba phương án còn lại đảo ngược khái niệm, giới hạn sai phạm vi thiết bị hoặc nhầm sang kỹ thuật hạ tầng."],
+      ["Nguyên tắc 'Visibility of system status' của Nielsen yêu cầu điều gì?", ["Luôn phản hồi rõ ràng trạng thái hệ thống để người dùng nắm tiến độ", "Ẩn toàn bộ thanh tiến trình để giao diện giữ được sự tối giản cao", "Chỉ báo khi hệ thống gặp sự cố nặng làm gián đoạn thao tác lớn", "Tăng hiệu ứng chuyển cảnh liên tục để tạo cảm giác hệ thống phản hồi"], 0, "Đúng vì người dùng cần biết hệ thống đang xử lý ra sao. Ba phương án kia gây mù thông tin, chỉ báo lúc lỗi nặng hoặc dùng hiệu ứng trang trí thay cho trạng thái thực."],
+      ["Nguyên tắc 'Match between system and the real world' khuyên điều gì?", ["Dùng thuật ngữ kỹ thuật chuyên sâu để tăng tính chuẩn xác hệ thống", "Dùng ngôn ngữ và biểu tượng quen thuộc với đời thực của người dùng", "Sao chép giao diện hệ điều hành cũ để tạo sự hoài niệm đồng nhất", "Đặt nút bấm ở vị trí ngẫu nhiên để tăng mức độ khám phá mới lạ"], 1, "Đúng vì hệ thống nên nói ngôn ngữ đời thường và dùng biểu tượng dễ hiểu. Ba phương án kia dùng thuật ngữ khó hiểu, sao chép giao diện cũ hoặc gây rối loạn vị trí thao tác."],
+      ["Chức năng 'Undo' và 'Redo' đại diện cho nguyên tắc Heuristic nào?", ["Aesthetic and minimalist design giúp giao diện gọn gàng hơn", "User control and freedom cho phép người dùng sửa sai tự do", "Help and documentation cung cấp tài liệu tra cứu chi tiết", "Recognition rather than recall giảm tải ghi nhớ cho người dùng"], 1, "Đúng vì Undo/Redo cho người dùng lối thoát an toàn khi thao tác nhầm. Ba phương án kia nói về thẩm mỹ tối giản, tài liệu hướng dẫn hoặc gợi nhớ thông tin."],
+      ["Dùng biểu tượng thùng rác để xóa và giữ vị trí nút giống nhau thể hiện gì?", ["Consistency and standards giúp hành vi nhất quán trên toàn hệ thống", "Flexibility and efficiency of use tối ưu thao tác cho người dùng cũ", "Error prevention chặn đứng lỗi trước khi người dùng kịp bấm", "Match between system and real world mô phỏng đồ vật ngoài đời"], 0, "Đúng vì giữ chuẩn hình ảnh và vị trí tạo sự nhất quán xuyên suốt. Ba phương án kia nhắm vào phím tắt tốc độ cao, cảnh báo ngăn lỗi hoặc ẩn dụ vật lý."],
+      ["Hộp thoại xác nhận trước khi xóa dữ liệu nhằm thực hiện nguyên tắc nào?", ["Recognition rather than recall giúp nhận diện thay vì nhớ lại", "Error prevention ngăn ngừa lỗi nguy hiểm trước khi hành động xảy ra", "Visibility of system status hiển thị trạng thái xử lý hiện tại", "Aesthetic and minimalist design lược bỏ chi tiết thừa trên màn hình"], 1, "Đúng vì hỏi lại trước thao tác xóa giúp ngăn lỗi khó khắc phục. Ba phương án kia thuộc về giảm ghi nhớ, báo trạng thái hệ thống hoặc tối giản giao diện."],
+      ["Gợi ý từ khóa tìm kiếm gần đây hỗ trợ nguyên tắc Heuristic nào?", ["Recognition rather than recall giúp chọn nhanh thay vì phải nhớ lại", "User control and freedom cho phép quay lại hoặc hủy thao tác dễ dàng", "Consistency and standards giữ đồng bộ bố cục giữa các màn hình", "Help users recognize errors hướng dẫn cách sửa khi gặp lỗi"], 0, "Đúng vì gợi ý lịch sử giúp người dùng nhận diện lại thay vì tự nhớ. Ba phương án kia liên quan đến thoát luồng, tính đồng bộ hoặc xử lý thông báo lỗi."],
+      ["Phím tắt dành cho người dùng thành thạo thể hiện nguyên tắc nào?", ["Flexibility and efficiency of use hỗ trợ thao tác nhanh cho cả mới lẫn cũ", "Error prevention ngăn người dùng thực hiện sai tác vụ quan trọng", "Aesthetic and minimalist design giữ bố cục sạch sẽ không rườm rà", "Help and documentation cung cấp hướng dẫn sử dụng theo từng bước"], 0, "Đúng vì phím tắt tăng tốc độ cho người dùng quen việc mà vẫn giữ cách dùng thường. Ba phương án kia không phản ánh cơ chế tăng tốc thao tác nâng cao."],
+      ["Nguyên tắc 'Aesthetic and minimalist design' có ý nghĩa gì?", ["Chỉ dùng hai màu đen trắng để đạt độ tương phản cao nhất", "Loại bỏ thông tin dư thừa để làm nổi bật nội dung cốt lõi", "Xóa toàn bộ văn bản và chỉ giữ lại hình ảnh minh họa", "Bỏ hết đường viền và khung chia tách trên toàn bộ trang"], 1, "Đúng vì tối giản nghĩa là giữ phần cần thiết và bỏ phần gây nhiễu. Ba phương án kia hiểu sai thành ép màu, xóa chữ hoặc cấm dùng đường viền."],
+      ["Thông báo lỗi 'Lỗi 0x8004210B' vi phạm nguyên tắc nào của Nielsen?", ["Help users recognize, diagnose, and recover from errors rõ ràng", "Flexibility and efficiency of use cung cấp nhiều cách thao tác", "Consistency and standards thống nhất ký hiệu trên giao diện", "User control and freedom cho phép người dùng tự do điều hướng"], 0, "Đúng vì mã lỗi kỹ thuật khô khan khiến người dùng không hiểu nguyên nhân hay cách sửa. Ba phương án kia không đề cập trực tiếp tới chất lượng thông báo lỗi."],
+
+      ["User Flow dùng để mô tả điều gì trong thiết kế sản phẩm?", ["Tốc độ tải trang thực tế trên các đường truyền mạng khác nhau", "Chuỗi bước và quyết định người dùng đi qua để đạt mục tiêu", "Cấu trúc bảng dữ liệu và khóa quan hệ trong cơ sở dữ liệu", "Kế hoạch chia đầu việc và thời hạn cho từng thành viên"], 1, "Đúng vì User Flow vẽ hành trình thao tác và rẽ nhánh của người dùng. Ba phương án kia thuộc về hiệu năng mạng, thiết kế CSDL hoặc quản lý dự án."],
+      ["Trong sơ đồ User Flow, hình thoi thường biểu thị yếu tố nào?", ["Màn hình giao diện chính mà người dùng đang nhìn thấy", "Điểm quyết định hoặc điều kiện rẽ nhánh theo lựa chọn", "Điểm khởi đầu mặc định của toàn bộ hệ thống website", "Ghi chú giải thích bổ sung cho các bước thao tác"], 1, "Đúng vì hình thoi biểu diễn điểm kiểm tra điều kiện hoặc rẽ nhánh luồng. Ba phương án kia không đúng quy ước ký hiệu rẽ nhánh trong lưu đồ luồng."],
+      ["Trong sơ đồ User Flow, hình chữ nhật thường đại diện cho gì?", ["Một màn hình giao diện hoặc một bước hành động cụ thể", "Một điều kiện kiểm tra đúng hoặc sai để rẽ nhánh luồng", "Điểm kết thúc hoàn tất toàn bộ quy trình của hệ thống", "Thông báo lỗi ngoại lệ xảy ra khi mất kết nối mạng"], 0, "Đúng vì hình chữ nhật đại diện cho màn hình hoặc bước hành động xử lý. Ba phương án kia gán sai ý nghĩa hình khối cơ bản trong sơ đồ luồng."],
+      ["Low-fidelity Wireframe có đặc điểm nổi bật nào sau đây?", ["Đầy đủ hiệu ứng chuyển động và hình ảnh độ phân giải cao", "Dùng tông xám trắng đơn giản, tập trung bố cục và cấu trúc", "Đã hoàn thiện mã giao diện chạy trực tiếp trên trình duyệt", "Đã tích hợp đầy đủ dữ liệu thật và luồng xử lý máy chủ"], 1, "Đúng vì Low-fi Wireframe ưu tiên bố cục và thứ tự thông tin trước khi làm đẹp. Ba phương án kia mô tả High-fi Prototype hoặc sản phẩm đã hoàn thiện."],
+      ["Mục đích chính của việc vẽ Wireframe trước khi làm UI chi tiết là gì?", ["Chốt bảng màu thương hiệu và kiểu chữ trang trí nổi bật", "Kiểm tra nhanh bố cục và luồng trước khi đầu tư phần nhìn", "Xuất hình ảnh quảng cáo phục vụ chiến dịch truyền thông", "Tối ưu thẻ meta và từ khóa cho công cụ tìm kiếm"], 1, "Đúng vì Wireframe giúp sửa bố cục rẻ và nhanh trước khi làm giao diện chi tiết. Ba phương án kia thuộc về trang trí thương hiệu, marketing hoặc SEO."],
+      ["FigJam trong Figma phù hợp nhất cho hoạt động nào sau đây?", ["Viết mã xử lý logic phía máy chủ và kết nối cơ sở dữ liệu", "Brainstorming, vẽ User Flow, Sitemap và thảo luận nhóm", "Dựng cảnh phim hoạt hình và chỉnh sửa âm thanh đa kênh", "Thiết kế mô hình kiến trúc ba chiều và kết xuất ánh sáng"], 1, "Đúng vì FigJam là bảng trắng cộng tác để lên ý tưởng và vẽ luồng/sitemap. Ba phương án kia nằm ngoài phạm vi công cụ bảng trắng thiết kế."],
+      ["UX Copywriting là công việc gì trong thiết kế sản phẩm?", ["Viết bài phân tích chuyên sâu dài hàng nghìn chữ để kéo SEO", "Viết chữ trên giao diện giúp dẫn dắt và hỗ trợ người dùng", "Tổng hợp tin tức thị trường để đăng lên chuyên mục blog", "Soạn thảo văn bản điều khoản pháp lý và hợp đồng dịch vụ"], 1, "Đúng vì UX Copywriting viết câu chữ ngắn gọn trên UI để dẫn dắt thao tác. Ba phương án kia thuộc về viết nội dung dài, tin tức hoặc văn bản pháp lý."],
+      ["Đâu là câu chữ nút bấm phù hợp nhất cho bước đặt hàng?", ["Submit để gửi dữ liệu form lên hệ thống xử lý", "Click vào đây để thực hiện thao tác tiếp theo", "Hoàn tất đặt hàng để xác nhận rõ hành động mua sắm", "Tiếp tục thực hiện toàn bộ quy trình giao dịch hiện tại"], 2, "Đúng vì 'Hoàn tất đặt hàng' nêu rõ kết quả hành động một cách tự nhiên. Ba phương án kia mơ hồ, dùng tiếng Anh thiếu ngữ cảnh hoặc quá dài dòng."],
+      ["Microcopy trong UI/UX dùng để chỉ thành phần nào?", ["Các dòng chữ có kích thước siêu nhỏ dưới 6px trên trang", "Các đoạn chữ ngắn hỗ trợ thao tác như gợi ý, nhãn, báo lỗi", "Mã chương trình được nén gọn để giảm dung lượng tải", "Chữ ký cá nhân của người thiết kế đặt ở cuối trang"], 1, "Đúng vì Microcopy là những đoạn chữ nhỏ giúp người dùng hiểu và thao tác đúng. Ba phương án kia hiểu sai thành cỡ chữ siêu nhỏ, nén code hoặc chữ ký."],
+      ["Điểm khác nhau giữa Sitemap và User Flow là gì?", ["Sitemap là cấu trúc phân cấp trang, User Flow là luồng đi theo thời gian", "Sitemap chỉ dùng cho ứng dụng di động, User Flow chỉ dùng cho web", "Hai khái niệm này hoàn toàn giống nhau và thay thế cho nhau", "User Flow không có chiều mũi tên thể hiện hướng di chuyển"], 0, "Đúng vì Sitemap cho thấy cấu trúc trang còn User Flow cho thấy đường đi thao tác. Ba phương án kia phân biệt sai phạm vi hoặc mô tả sai cấu trúc sơ đồ."],
+
+      ["Visual Hierarchy trong giao diện web có tác dụng gì?", ["Làm mọi thành phần trên trang có độ lớn giống hệt nhau", "Điều hướng ánh nhìn theo mức độ quan trọng của thông tin", "Đẩy toàn bộ thông tin quan trọng xuống cuối trang để gọn", "Tăng thật nhiều màu sắc sặc sỡ để thu hút mọi điểm nhìn"], 1, "Đúng vì phân cấp thị giác giúp người đọc nhận ra đâu là thông tin chính trước. Ba phương án kia triệt tiêu sự phân cấp hoặc làm giao diện rối mắt."],
+      ["Theo quy luật gần gũi (Law of Proximity), mắt người nhìn ra sao?", ["Các phần tử đặt gần nhau được hiểu là có liên quan nhau", "Các phần tử đặt xa nhau luôn được ghép chung một nhóm", "Màu sắc quyết định tất cả, khoảng cách không tạo liên kết", "Các phần tử có hình tròn luôn tách rời khỏi phần tử vuông"], 0, "Đúng vì khoảng cách gần tạo cảm giác các yếu tố thuộc cùng một nhóm nội dung. Ba phương án kia trái với nguyên lý nhận thức thị giác theo khoảng cách."],
+      ["Quy tắc phối màu 60 - 30 - 10 phân bổ tỷ lệ như thế nào?", ["60% màu chủ đạo, 30% màu bổ trợ, 10% màu nhấn nổi bật", "60% màu nóng, 30% màu lạnh, 10% màu trung tính tối màu", "60% chữ viết, 30% hình ảnh, 10% khoảng trống trên trang", "60% chiều cao cho đầu trang, 30% thân trang, 10% chân trang"], 0, "Đúng vì 60-30-10 chia tỷ lệ nền chủ đạo, màu phụ và điểm nhấn CTA. Ba phương án kia áp dụng sai quy tắc tỷ lệ màu sắc trong thiết kế giao diện."],
+      ["Khoảng trắng (Whitespace) trong thiết kế UI mang lại lợi ích gì?", ["Là phần diện tích thừa cần lấp đầy bằng nhiều banner hơn", "Giúp giao diện thoáng, dễ đọc và phân tách các nhóm nội dung", "Chỉ xuất hiện khi đường truyền chậm làm ảnh chưa tải xong", "Bắt buộc phải có giá trị màu trắng tinh khiết trên toàn trang"], 1, "Đúng vì khoảng trắng giúp thở, giảm tải thị giác và tách nhóm thông tin rõ. Ba phương án kia xem khoảng trắng là lỗi hoặc nhầm lẫn với màu trắng."],
+      ["Theo WCAG, tỷ lệ tương phản tối thiểu cho chữ thường là bao nhiêu?", ["Tỷ lệ tương phản tối thiểu đạt mức 1.5 : 1 trên nền", "Tỷ lệ tương phản tối thiểu đạt mức 2.0 : 1 trên nền", "Tỷ lệ tương phản tối thiểu đạt mức 4.5 : 1 trên nền", "Tỷ lệ tương phản tối thiểu đạt mức 10.0 : 1 trên nền"], 2, "Đúng vì chuẩn WCAG AA yêu cầu tối thiểu 4.5:1 cho văn bản kích thước thường. Ba phương án kia không đúng ngưỡng tiêu chuẩn khả năng tiếp cận WCAG."],
+      ["Hành vi đọc theo quy luật F-Pattern thường diễn ra thế nào?", ["Lướt ngang phần đầu rồi quét dọc theo cạnh trái trang", "Đọc từ dưới cùng lên trên cùng theo đường zíc-zắc chữ F", "Chỉ đọc những từ đầu tiên bắt đầu bằng chữ cái F", "Đọc chậm rãi từng chữ từ đầu đến cuối mọi đoạn văn"], 1, "Đúng vì người dùng thường lướt ngang phía trên rồi quét dọc cạnh trái trên trang nhiều chữ. Ba phương án kia mô tả sai hướng di chuyển mắt phổ biến."],
+      ["Bố cục Z-Pattern phù hợp nhất với loại trang nào sau đây?", ["Trang báo tin tức dài với nhiều cột chữ dày đặc", "Trang Landing Page ít chữ, có điểm nhấn và nút hành động", "Bảng tính dữ liệu lớn nhiều hàng và nhiều cột thông tin", "Trang tài liệu kỹ thuật giải thích chi tiết từng hàm lệnh"], 1, "Đúng vì Z-Pattern dẫn mắt qua các điểm neo chính trên trang gọn, ít chữ. Ba phương án kia có cấu trúc đọc tuyến tính hoặc bảng biểu không hợp Z."],
+      ["Định luật Fitts trong thiết kế tương tác phát biểu điều gì?", ["Nút càng nhỏ thì người dùng càng dễ bấm trúng chính xác", "Thời gian tới mục tiêu phụ thuộc khoảng cách và kích thước nút", "Màu xanh dương luôn dễ bấm hơn mọi màu sắc khác", "Người dùng chỉ thao tác bằng bàn phím và không dùng chuột"], 1, "Đúng vì mục tiêu lớn và gần sẽ tốn ít thời gian thao tác hơn mục tiêu nhỏ, xa. Ba phương án kia đưa ra nhận định sai về thời gian tiếp cận mục tiêu."],
+      ["Định luật Hick khuyên điều gì khi thiết kế menu điều hướng?", ["Đưa càng nhiều lựa chọn vào menu càng giúp người dùng dễ tìm", "Giảm bớt số lựa chọn để rút ngắn thời gian ra quyết định", "Ẩn toàn bộ thanh điều hướng để người dùng tự đoán đường đi", "Đảo ngẫu nhiên thứ tự các mục mỗi khi người dùng tải lại"], 1, "Đúng vì ít lựa chọn hơn giúp người dùng quyết định nhanh và bớt phân vân. Ba phương án kia làm tăng độ phức tạp hoặc gây khó khăn khi điều hướng."],
+      ["Hệ thống lưới (Grid System) phổ biến trên web Desktop thường có mấy cột?", ["Bố cục lưới chia đều thành 5 cột dọc trên màn hình", "Bố cục lưới chia đều thành 7 cột dọc trên màn hình", "Bố cục lưới chia đều thành 12 cột dọc trên màn hình", "Bố cục lưới chia đều thành 20 cột dọc trên màn hình"], 2, "Đúng vì lưới 12 cột chia hết cho 2, 3, 4, 6 nên rất linh hoạt cho bố cục web. Ba phương án kia ít phổ biến hơn trên chuẩn lưới giao diện web."],
+
+      ["Phím tắt mặc định trong Figma để tạo Auto Layout là gì?", ["Nhấn tổ hợp phím Ctrl + G để thêm Auto Layout", "Nhấn tổ hợp phím Shift + A để thêm Auto Layout", "Nhấn tổ hợp phím Alt + L để thêm Auto Layout", "Nhấn tổ hợp phím Ctrl + Shift + K để thêm Auto Layout"], 1, "Đúng vì Shift + A là phím tắt chuẩn tạo Auto Layout trong Figma. Ba phương án kia không phải phím tắt thêm Auto Layout mặc định của Figma."],
+      ["Điểm khác biệt chính giữa Group và Frame trong Figma là gì?", ["Group hỗ trợ Auto Layout và lưới cột, còn Frame thì không", "Frame là khung chứa có Auto Layout, Constraints và Clip content", "Group có thể xuất tệp vector riêng lẻ, còn Frame thì không", "Group và Frame có đầy đủ tính năng giống nhau trên Figma"], 1, "Đúng vì Frame là khung cấu trúc hỗ trợ Auto Layout, Clip content và Constraints. Ba phương án kia mô tả sai khả năng của Group và Frame trong Figma."],
+      ["Thuộc tính 'Gap' trong Auto Layout của Figma dùng để chỉnh gì?", ["Khoảng đệm từ viền khung ngoài vào nội dung bên trong", "Khoảng cách giữa các phần tử con trong khung Auto Layout", "Độ dày của đường viền bao quanh khung Auto Layout", "Bán kính bo góc cho bốn góc của khung Auto Layout"], 1, "Đúng vì Gap điều chỉnh khoảng cách đều giữa các phần tử con bên trong. Ba phương án kia nói về padding (đệm viền), stroke (viền) hoặc corner radius."],
+      ["Thuộc tính 'Padding' trong Auto Layout quy định yếu tố nào?", ["Khoảng đệm từ cạnh khung Auto Layout tới phần tử con", "Khoảng cách tách biệt giữa hai khung nằm độc lập bên ngoài", "Mức độ trong suốt của lớp màu nền trong khung Auto Layout", "Thời gian diễn ra hiệu ứng chuyển đổi của khung Auto Layout"], 0, "Đúng vì Padding là khoảng đệm bên trong giữa viền khung và nội dung con. Ba phương án kia nhầm sang khoảng cách ngoài, độ mờ nền hoặc hiệu ứng."],
+      ["Chế độ 'Hug contents' trong Auto Layout có ý nghĩa gì?", ["Khung tự co giãn vừa khít theo kích thước nội dung bên trong", "Phần tử tự kéo giãn để lấp đầy toàn bộ chiều rộng khung cha", "Phần tử luôn giữ nguyên kích thước cố định theo số pixel", "Phần tử bị ẩn khỏi vùng hiển thị của khung chứa hiện tại"], 0, "Đúng vì Hug contents giúp khung tự ôm sát theo kích thước nội dung con. Ba phương án kia mô tả Fill container, Fixed size hoặc trạng thái ẩn."],
+      ["Chế độ 'Fill container' trong Auto Layout hoạt động ra sao?", ["Phần tử thu nhỏ lại vừa bằng độ dài đoạn chữ bên trong", "Phần tử tự mở rộng để lấp đầy không gian trống của khung cha", "Phần tử cố định ở một kích thước mặc định không đổi", "Phần tử tự động nhân bản thành nhiều bản sao xếp liền nhau"], 1, "Đúng vì Fill container làm phần tử giãn theo không gian còn lại của khung cha. Ba phương án kia mô tả Hug contents, kích thước cố định hoặc nhân bản."],
+      ["Tính năng 'Wrap' trong Auto Layout giúp giải quyết vấn đề gì?", ["Tự động xuống hàng khi phần tử vượt quá chiều rộng khung", "Nén toàn bộ các khung thiết kế thành một tệp lưu trữ duy nhất", "Khóa chặt tọa độ các lớp để không ai kéo di chuyển được", "Đảo ngược thứ tự sắp xếp của các phần tử con trong khung"], 0, "Đúng vì Wrap đẩy phần tử sang hàng mới khi hết chỗ ngang giống flex-wrap. Ba phương án kia không liên quan tới cơ chế tự xuống hàng của Auto Layout."],
+      ["Căn chỉnh 'Space between' trong Auto Layout phân bổ phần tử thế nào?", ["Dồn toàn bộ phần tử con sát về phía cạnh trái của khung", "Đẩy phần tử ra hai đầu và chia đều khoảng cách ở giữa", "Xếp chồng mọi phần tử con lên đúng vị trí trung tâm khung", "Ẩn bớt các phần tử nằm ở giữa để chừa khoảng trống lớn"], 1, "Đúng vì Space between dãn đều khoảng cách giữa các item trong không gian trống. Ba phương án kia sắp xếp lệch trái, chồng tâm hoặc ẩn bớt phần tử."],
+      ["Constraints trong Figma có vai trò gì khi đổi cỡ Frame cha?", ["Quy định cách phần tử con neo giữ hoặc co giãn theo khung cha", "Tự động đổi màu chữ khi chuyển đổi giữa các màn hình", "Thêm hiệu ứng đổ bóng cho toàn bộ lớp bên trong khung", "Kết nối trực tiếp thiết kế với dữ liệu bảng trên máy chủ"], 0, "Đúng vì Constraints kiểm soát cách phần tử con bám theo cạnh/tâm khi resize Frame. Ba phương án kia không phải chức năng của thuộc tính Constraints."],
+      ["Nên xuất định dạng nào từ Figma cho icon và logo trên web?", ["Xuất định dạng JPG để giảm dung lượng tệp tối đa", "Xuất định dạng BMP để giữ nguyên dữ liệu điểm ảnh thô", "Xuất định dạng SVG để giữ độ sắc nét ở mọi kích thước", "Xuất định dạng GIF để hỗ trợ nhiều khung hình tĩnh liên tiếp"], 2, "Đúng vì SVG là định dạng vector nên phóng to thu nhỏ không bị vỡ nét. Ba phương án kia là ảnh raster dễ vỡ nét hoặc không tối ưu cho logo/icon."],
+
+      ["Design System trong thiết kế sản phẩm là gì?", ["Phần mềm chuyên dụng dùng để thay thế trình duyệt web thông thường", "Bộ quy chuẩn, Design Tokens, Component và hướng dẫn thống nhất", "Ảnh chụp toàn cảnh trang chủ của một website mẫu bất kỳ", "Một ngôn ngữ lập trình mới dùng để xây dựng giao diện"], 1, "Đúng vì Design System tập hợp quy tắc, token, component và tài liệu đồng bộ. Ba phương án kia nhầm lẫn với trình duyệt, ảnh chụp màn hình hoặc ngôn ngữ code."],
+      ["Design Tokens trong Figma mang lại lợi ích lớn nhất nào?", ["Cập nhật đồng bộ màu, khoảng cách, bo góc trên toàn dự án", "Tự động soạn thảo nội dung bài viết cho các trang thông tin", "Tăng thêm dung lượng lưu trữ miễn phí trên thiết bị cá nhân", "Chuyển đổi trực tiếp tệp thiết kế thành tài liệu văn bản"], 0, "Đúng vì đổi một Design Token sẽ cập nhật đồng bộ toàn bộ nơi sử dụng. Ba phương án kia không phải lợi ích của hệ thống Design Tokens."],
+      ["Khác biệt giữa Main Component và Instance trong Figma là gì?", ["Sửa Main Component cập nhật Instance, sửa Instance chỉ đổi cục bộ", "Instance không thể đổi nội dung chữ hay màu sắc khi sử dụng", "Main Component không thể đặt lồng bên trong một Frame khác", "Main Component và Instance hoạt động giống hệt nhau mọi mặt"], 0, "Đúng vì Instance kế thừa từ Main Component nhưng có thể ghi đè cục bộ. Ba phương án kia mô tả sai cơ chế kế thừa và chỉnh sửa của Component."],
+      ["Tính năng 'Variants' trong Component của Figma dùng để làm gì?", ["Gom các trạng thái hoặc biến thể của component vào cùng bộ", "Xóa toàn bộ các component có sẵn khỏi thư viện dự án", "Tạo bản sao lưu trữ dự phòng sang dịch vụ đám mây ngoài", "Chuyển toàn bộ hình ảnh trong component sang đen trắng"], 0, "Đúng vì Variants nhóm các trạng thái như Default, Hover, Disabled gọn gàng. Ba phương án kia không liên quan tới việc quản lý biến thể component."],
+      ["Prototype trong quy trình thiết kế UI/UX là gì?", ["Bản mẫu tương tác mô phỏng luồng bấm và chuyển màn hình", "Bản vẽ phác thảo nhanh bằng bút chì trên giấy trắng thông thường", "Bản thống kê chi phí vận hành và ngân sách của dự án", "Hệ thống cơ sở dữ liệu đã triển khai trên máy chủ thật"], 0, "Đúng vì Prototype mô phỏng tương tác và luồng chuyển màn hình để kiểm thử. Ba phương án kia nói về phác thảo giấy, ngân sách hoặc cơ sở dữ liệu."],
+      ["Trigger 'On click' trong Figma Prototyping kích hoạt khi nào?", ["Khi người dùng nhấp chuột hoặc chạm vào phần tử tương tác", "Khi con trỏ chuột chỉ mới lướt qua mà chưa nhấn chọn", "Sau khi bộ đếm thời gian trôi qua một khoảng đặt trước", "Khi người dùng đóng cửa sổ trình duyệt đang xem bản mẫu"], 0, "Đúng vì On click kích hoạt khi người dùng click chuột hoặc chạm vào phần tử. Ba phương án kia tương ứng với While hovering, After delay hoặc thoát trang."],
+      ["Trigger 'While hovering' thường dùng để mô phỏng hiệu ứng gì?", ["Hiệu ứng đổi màu hoặc nổi khối khi rê chuột qua phần tử", "Hiệu ứng vuốt ngang màn hình trên thiết bị cảm ứng di động", "Hiệu ứng tải lại toàn bộ nội dung trang từ máy chủ", "Hiệu ứng nhập ký tự từ bàn phím vào ô tìm kiếm"], 0, "Đúng vì While hovering mô phỏng trạng thái khi di chuột vào (như hover button). Ba phương án kia không gắn với hành động rê chuột trên phần tử."],
+      ["Hiệu ứng 'Smart Animate' trong Figma hoạt động dựa trên yếu tố nào?", ["Nội suy chuyển động mượt giữa các layer trùng tên qua hai Frame", "Chèn đoạn video quay sẵn vào giữa hai màn hình chuyển tiếp", "Làm mờ ngẫu nhiên toàn bộ màn hình khi chuyển khung hình", "Chỉ hoạt động khi lớp văn bản được tô màu đỏ nổi bật"], 0, "Đúng vì Smart Animate tự nội suy chuyển động giữa các layer cùng tên khác thuộc tính. Ba phương án kia không phải cơ chế nội suy của Smart Animate."],
+      ["Hành động 'Open overlay' phù hợp thiết kế thành phần nào?", ["Popup thông báo, Modal đăng nhập, Dropdown hoặc Tooltip", "Chuyển hướng người dùng sang một tên miền website hoàn toàn khác", "Thoát khỏi chế độ xem trước bản mẫu tương tác hiện tại", "In toàn bộ các khung thiết kế ra tài liệu giấy"], 0, "Đúng vì Open overlay mở lớp phủ nổi như Modal, Popup, Dropdown hay Tooltip. Ba phương án kia không phải dạng lớp phủ tương tác trên màn hình hiện tại."],
+      ["Thứ tự phân cấp của Atomic Design từ nhỏ đến lớn là gì?", ["Atoms -> Molecules -> Organisms -> Templates -> Pages", "Pages -> Templates -> Organisms -> Molecules -> Atoms", "Molecules -> Atoms -> Pages -> Templates -> Organisms", "Templates -> Atoms -> Pages -> Organisms -> Molecules"], 0, "Đúng vì Atomic Design đi từ nguyên tử -> phân tử -> tổ chức -> khung mẫu -> trang. Ba phương án kia xếp sai thứ tự phân cấp của mô hình Atomic Design."],
+
+      ["Trên trang chi tiết sản phẩm Ecommerce, cần làm nổi bật gì đầu tiên?", ["Tên, ảnh rõ nét, giá bán và nút Thêm vào giỏ / Mua ngay", "Điều khoản bảo mật dữ liệu dài hàng nghìn từ chi tiết", "Danh sách đầy đủ địa chỉ các kho hàng trên toàn quốc", "Thông tin giới thiệu tuyển dụng nhân sự của doanh nghiệp"], 0, "Đúng vì người mua cần thấy rõ sản phẩm, giá và nút mua ngay từ đầu. Ba phương án kia là thông tin phụ không phải trọng tâm đầu trang sản phẩm."],
+      ["Vì sao trang giỏ hàng và thanh toán thường bớt menu điều hướng phức tạp?", ["Giúp tập trung hoàn tất đơn hàng và giảm tỷ lệ bỏ giỏ hàng", "Vì không còn đủ diện tích để đặt thanh menu trên trang", "Vì người lập trình quên đưa thanh điều hướng vào trang", "Vì bỏ menu sẽ giúp giảm đáng kể dung lượng ảnh tải về"], 0, "Đúng vì bớt đường thoát giúp người dùng tập trung thanh toán trơn tru hơn. Ba phương án kia không phải lý do UX cốt lõi khi tinh gọn trang thanh toán."],
+      ["Thành phần 'Breadcrumb' trên trang Ecommerce có tác dụng gì?", ["Cho biết vị trí danh mục hiện tại và giúp quay lại nhanh", "Hiển thị mã khuyến mãi ẩn dành riêng cho từng tài khoản", "Thay thế hoàn toàn ô tìm kiếm từ khóa trên toàn trang", "Liệt kê lịch sử các đơn hàng đã thanh toán trước đó"], 0, "Đúng vì Breadcrumb giúp định vị cấp danh mục và quay ngược lên dễ dàng. Ba phương án kia nhầm lẫn với mã giảm giá, thanh tìm kiếm hoặc lịch sử đơn."],
+      ["Bộ lọc sản phẩm trên trang danh sách Ecommerce nên thiết kế thế nào?", ["Lọc kết hợp nhiều tiêu chí và hiển thị rõ bộ lọc đang bật", "Bắt tải lại toàn bộ trang mỗi khi chọn thêm một tiêu chí", "Ẩn toàn bộ bộ lọc vào sâu trong phần cài đặt tài khoản", "Chỉ cho phép lọc sản phẩm theo mã quản lý kho nội bộ"], 0, "Đúng vì lọc đa tiêu chí và thấy rõ bộ lọc đang áp dụng giúp tìm nhanh. Ba phương án kia gây mất công thao tác hoặc khó tìm sản phẩm theo nhu cầu."],
+      ["'Social Proof' trên giao diện Ecommerce User thể hiện qua yếu tố nào?", ["Điểm đánh giá sao, số lượt đã bán và nhận xét người mua", "Màu sắc chủ đạo của phần nền trên các trang danh mục", "Thời gian phản hồi máy chủ khi tải tài nguyên trang web", "Biểu tượng thương hiệu của đơn vị cung cấp dịch vụ lưu trữ"], 0, "Đúng vì đánh giá sao, lượt bán và review tạo niềm tin từ cộng đồng mua. Ba phương án kia không phải bằng chứng xã hội về chất lượng sản phẩm."],
+      ["Khác biệt cốt lõi giữa giao diện Ecommerce User và Admin là gì?", ["User tối ưu trải nghiệm mua sắm; Admin tối ưu quản lý vận hành", "User bắt buộc dùng giao diện tối, Admin bắt buộc dùng màu sáng", "Admin không cần chú trọng trải nghiệm người dùng khi thao tác", "Giao diện User và Admin có bố cục giống nhau hoàn toàn"], 0, "Đúng vì User phục vụ mua sắm trực quan còn Admin phục vụ xử lý dữ liệu nhanh. Ba phương án kia ép buộc màu sắc, bỏ qua UX Admin hoặc cho rằng giống nhau."],
+      ["Các thẻ KPI trên Dashboard Admin thường hiển thị thông tin gì?", ["Doanh thu, đơn hàng mới, khách hàng và mức độ tăng trưởng", "Các bài viết chia sẻ kiến thức đời sống trên chuyên mục tin", "Hình ảnh banner quảng bá cho các chương trình khuyến mãi", "Thông tin mật khẩu đăng nhập của toàn bộ tài khoản khách"], 0, "Đúng vì KPI tổng quan tóm tắt nhanh chỉ số kinh doanh và đơn hàng cốt lõi. Ba phương án kia không phải chỉ số vận hành cốt lõi trên thẻ KPI quản trị."],
+      ["Bố cục điều hướng phổ biến trên trang Ecommerce Admin Desktop là gì?", ["Sidebar bên trái kết hợp Topbar và vùng nội dung chính", "Ẩn toàn bộ menu vào một nút nhỏ ở góc dưới màn hình", "Chỉ dùng các nút bấm nổi rải rác giữa vùng nội dung", "Bỏ hẳn thanh điều hướng để dành toàn bộ chỗ cho bảng"], 0, "Đúng vì Sidebar + Topbar giúp chuyển nhanh các phân hệ quản trị và xem dữ liệu. Ba phương án kia làm thao tác quản trị kém thuận tiện và thiếu cấu trúc."],
+      ["Trạng thái đơn hàng trong bảng của Admin nên hiển thị như thế nào?", ["Dùng Badge phân màu ngữ nghĩa rõ ràng kèm nhãn chữ dễ đọc", "Chỉ hiển thị các con số mã hóa như 0, 1, 2, 3 không chú thích", "Dùng duy nhất một màu xám cho mọi trạng thái đơn hàng", "Viết thành đoạn giải thích dài dòng trong từng ô của bảng"], 0, "Đúng vì Badge có màu và chữ rõ ràng giúp quét trạng thái đơn hàng cực nhanh. Ba phương án kia dùng mã số khó hiểu, đơn sắc hoặc dài dòng gây rối bảng."],
+      ["Tính năng 'Bulk Actions' trên trang Admin hỗ trợ việc gì?", ["Chọn nhiều dòng qua checkbox để xử lý hoặc xuất cùng lúc", "Tự động xóa toàn bộ dữ liệu trong bảng khi bấm chọn một dòng", "Tăng kích thước chữ trên toàn bộ trang quản trị lên gấp đôi", "Gửi thư quảng cáo sản phẩm tới địa chỉ của quản trị viên"], 0, "Đúng vì thao tác hàng loạt giúp xử lý nhiều đơn hoặc sản phẩm tiết kiệm thời gian. Ba phương án kia mô tả sai chức năng của thao tác hàng loạt trên bảng."],
+
+      ["Khi bảng dữ liệu trên trang Admin có nhiều dòng, nên xử lý ra sao?", ["Dùng phân trang kết hợp ô tìm kiếm và bộ lọc trạng thái", "Hiển thị toàn bộ hàng trăm dòng trên một trang không phân tách", "Chỉ giữ lại năm dòng đầu tiên và ẩn toàn bộ dữ liệu còn lại", "Chuyển toàn bộ bảng dữ liệu thành một biểu đồ tròn đơn lẻ"], 0, "Đúng vì phân trang kèm lọc và tìm kiếm giúp tra cứu dữ liệu mượt và rõ. Ba phương án kia làm trang nặng, giấu mất dữ liệu hoặc sai dạng trực quan."],
+      ["Bottom Navigation trên ứng dụng Ecommerce User mobile thường có mấy mục?", ["Thường giới hạn từ 1 đến 2 mục điều hướng ở đáy màn hình", "Thường gồm từ 3 đến 5 mục chính để dễ chạm và rõ ràng", "Thường gồm từ 8 đến 10 mục xếp chen chúc sát nhau ở đáy", "Thường có trên 12 mục để chứa hết mọi chức năng của ứng dụng"], 1, "Đúng vì thanh điều hướng dưới di động gọn nhất trong khoảng 3–5 mục chính. Ba phương án kia quá ít chức năng cốt lõi hoặc quá chật cho ngón tay chạm."],
+      ["Skeleton Screen có ưu điểm gì so với vòng xoay Loading truyền thống?", ["Báo trước khung bố cục sắp tải và tạo cảm giác tải nhanh hơn", "Giúp tiết kiệm hoàn toàn mức tiêu thụ pin của thiết bị di động", "Cho phép xem đầy đủ dữ liệu ngay cả khi mất kết nối mạng", "Tự động dịch toàn bộ ngôn ngữ giao diện sang tiếng nước ngoài"], 0, "Đúng vì Skeleton giữ nhịp bố cục và tạo cảm giác chờ đợi nhẹ nhàng hơn. Ba phương án kia không phải ưu điểm của hiệu ứng khung xương tải dữ liệu."],
+      ["Trong thiết kế UI/UX có hỗ trợ AI, AI hiệu quả nhất ở khâu nào?", ["Gợi ý ý tưởng, khung bố cục, nháp nội dung và ảnh minh họa", "Thay thế hoàn toàn việc kiểm thử trực tiếp với người dùng thật", "Tự động ký kết hợp đồng và chịu trách nhiệm pháp lý dự án", "Tự quyết định toàn bộ hướng kinh doanh không cần con người"], 0, "Đúng vì AI tăng tốc khâu nháp ý tưởng, bố cục, chữ và hình ảnh ban đầu. Ba phương án kia thổi phồng năng lực AI và bỏ qua vai trò kiểm chứng của con người."],
+      ["Usability Testing là hoạt động gì trong quy trình thiết kế?", ["Đo xung nhịp và mức tải xử lý của bộ vi xử lý máy chủ", "Quan sát người dùng thao tác thực tế trên bản mẫu để tìm vướng mắc", "Kiểm tra lỗi cú pháp và chính tả trong mã nguồn hệ thống", "Đo độ sáng màn hình hiển thị của thiết bị làm việc"], 1, "Đúng vì Usability Testing quan sát người dùng thật để phát hiện điểm khó dùng. Ba phương án kia thuộc về hiệu năng server, kiểm thử code hoặc đo phần cứng."],
+      ["Responsive Web Design hướng tới mục tiêu nào sau đây?", ["Bố cục tự thích ứng mượt mà trên nhiều kích thước màn hình", "Chỉ cho phép truy cập website trên máy tính để bàn màn hình lớn", "Buộc người dùng phải tự phóng to thu nhỏ trình duyệt bằng tay", "Tạo ra ba tên miền độc lập hoàn toàn cho ba loại thiết bị"], 0, "Đúng vì Responsive giúp giao diện hiển thị hài hòa trên cả mobile, tablet và desktop. Ba phương án kia đi ngược lại nguyên lý thiết kế thích ứng đa màn hình."],
+      ["Breakpoint trong thiết kế giao diện Responsive là gì?", ["Điểm lỗi khiến toàn bộ trang web bị sập khi người dùng truy cập", "Mốc chiều rộng màn hình nơi bố cục giao diện thay đổi cho phù hợp", "Khoảng thời gian nghỉ giải lao giữa các ca làm việc của nhóm", "Đường chia đôi màn hình khi mở song song hai ứng dụng"], 1, "Đúng vì Breakpoint là ngưỡng kích thước màn hình để điều chỉnh bố cục phù hợp. Ba phương án kia mô tả sai khái niệm điểm ngắt bố cục trong Responsive."],
+      ["Accessibility (A11y) trong thiết kế giao diện hướng tới điều gì?", ["Mọi người dùng đều dùng được sản phẩm kể cả người khuyết tật", "Chỉ mở quyền truy cập cho nhóm khách hàng trả phí cao cấp", "Tăng tốc độ tải toàn bộ trang web lên gấp mười lần", "Bảo vệ tài khoản người dùng bằng lớp xác thực sinh trắc học"], 0, "Đúng vì Accessibility đảm bảo khả năng tiếp cận cho mọi đối tượng người dùng. Ba phương án kia nhầm sang phân quyền VIP, tối ưu tốc độ hoặc bảo mật."],
+      ["Vùng chạm tối thiểu khuyến nghị cho nút bấm trên mobile là bao nhiêu?", ["Vùng chạm kích thước nhỏ khoảng 12 x 12 px trên màn hình", "Vùng chạm kích thước nhỏ khoảng 20 x 20 px trên màn hình", "Vùng chạm khoảng 44 x 44 px để dễ thao tác bằng ngón tay", "Vùng chạm lớn khoảng 150 x 150 px cho mọi nút bấm nhỏ"], 2, "Đúng vì kích thước khoảng 44x44px giúp ngón tay chạm chính xác mà không quá to. Ba phương án kia quá nhỏ dễ bấm trượt hoặc quá lớn gây chật bố cục."],
+      ["Khi bàn giao thiết kế (Handoff) cho lập trình viên, cần chuẩn bị gì?", ["Gửi một ảnh chụp màn hình tĩnh để lập trình viên tự ước lượng", "Cung cấp Design System, trạng thái, luồng tương tác và tài nguyên", "Viết một tệp mô tả bằng chữ dài dòng thay cho bản thiết kế", "Tự lập trình toàn bộ phần xử lý dữ liệu phía máy chủ"], 1, "Đúng vì bàn giao đầy đủ token, component, trạng thái và luồng giúp code chuẩn. Ba phương án kia thiếu thông tin cần thiết hoặc làm sai vai trò bàn giao."]
+    ];
+
+    let playerName = "Hồ Anh Tuấn";
+    let deck = [];
+    let currentIndex = 0;
+    let score = 0;
+    let correctCount = 0;
+    let timeLeft = 30;
+    let timerInterval = null;
+    let isAnswering = false;
+
+    function getInitials(name) {
+      const parts = name.trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function cryptoRandomInt(maxExclusive) {
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint32Array(1);
+        const limit = Math.floor(0x100000000 / maxExclusive) * maxExclusive;
+        do {
+          window.crypto.getRandomValues(arr);
+        } while (arr[0] >= limit);
+        return arr[0] % maxExclusive;
+      }
+      return Math.floor(Math.random() * maxExclusive);
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = cryptoRandomInt(i + 1);
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // 80 câu = 20 A, 20 B, 20 C, 20 D (25% mỗi đáp án), trộn lại mỗi lần bắt đầu
+    function buildRandomDeck(sourceBank) {
+      const perLetter = TOTAL_QUESTIONS / 4; // 20 câu mỗi đáp án
+      const targetAnswers = shuffleArray([
+        ...Array(perLetter).fill(0),
+        ...Array(perLetter).fill(1),
+        ...Array(perLetter).fill(2),
+        ...Array(perLetter).fill(3)
+      ]);
+
+      const shuffledQuestions = shuffleArray(sourceBank).slice(0, TOTAL_QUESTIONS);
+
+      return shuffledQuestions.map((item, idx) => {
+        const [question, options, correctIdx, explanation] = item;
+        const correctText = options[correctIdx];
+        const desiredIdx = targetAnswers[idx];
+
+        const reordered = Array(4).fill(null);
+        reordered[desiredIdx] = correctText;
+
+        const others = shuffleArray(options.filter((_, i) => i !== correctIdx));
+        let ptr = 0;
+        for (let i = 0; i < 4; i++) {
+          if (reordered[i] === null) {
+            reordered[i] = others[ptr++];
+          }
+        }
+
+        return [question, reordered, desiredIdx, explanation];
+      });
+    }
+
+    function calcSpeedPoints(sec) {
+      if (sec > 25) return 1.0;
+      if (sec >= 20) return 0.8;
+      if (sec >= 10) return 0.5;
+      if (sec > 0) return 0.2;
+      return 0;
+    }
+
+    function startArena() {
+      const rawName = document.getElementById('p1').value.trim();
+      playerName = rawName || "Người chơi";
+
+      deck = buildRandomDeck(QUESTION_BANK);
+      currentIndex = 0;
+      score = 0;
+      correctCount = 0;
+
+      document.getElementById('q-avatar').textContent = getInitials(playerName);
+      document.getElementById('q-player-name').textContent = playerName;
+
+      document.getElementById('setup-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.remove('hidden');
+
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      clearInterval(timerInterval);
+      isAnswering = false;
+
+      const qData = deck[currentIndex];
+
+      document.getElementById('explanation-box').classList.add('hidden');
+      document.getElementById('q-counter').textContent = `${currentIndex + 1} / ${TOTAL_QUESTIONS}`;
+      document.getElementById('q-score').textContent = `${score.toFixed(1).replace('.', ',')} điểm`;
+      document.getElementById('q-progress').style.width = `${(currentIndex / TOTAL_QUESTIONS) * 100}%`;
+
+      document.getElementById('q-text').textContent = `${currentIndex + 1}. ${qData[0]}`;
+
+      const optionsContainer = document.getElementById('q-options');
+      optionsContainer.innerHTML = '';
+      const keys = ['A', 'B', 'C', 'D'];
+
+      qData[1].forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span class="option-key">${keys[idx]}</span><span>${optText}</span>`;
+        btn.onclick = () => handleAnswer(idx, btn);
+        optionsContainer.appendChild(btn);
+      });
+
+      timeLeft = 30;
+      const timerEl = document.getElementById('q-timer');
+      timerEl.textContent = `${timeLeft}s`;
+      timerEl.classList.remove('low');
+
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = `${Math.max(0, timeLeft)}s`;
+        if (timeLeft <= 10) timerEl.classList.add('low');
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          handleAnswer(-1, null);
+        }
+      }, 1000);
+    }
+
+    function handleAnswer(selectedIdx, btnElement) {
+      if (isAnswering) return;
+      isAnswering = true;
+      clearInterval(timerInterval);
+
+      const qData = deck[currentIndex];
+      const correctIdx = qData[2];
+      const explanationText = qData[3];
+      const keys = ['A', 'B', 'C', 'D'];
+      const allButtons = document.querySelectorAll('.option-btn');
+
+      allButtons.forEach(b => b.disabled = true);
+
+      const expBox = document.getElementById('explanation-box');
+      const expPoints = document.getElementById('exp-points');
+      const expCorrectLabel = document.getElementById('exp-correct-label');
+      const expText = document.getElementById('exp-text');
+      const nextBtn = document.getElementById('btn-next-q');
+
+      expCorrectLabel.textContent = `ĐÁP ÁN ĐÚNG: ${keys[correctIdx]}`;
+      expText.textContent = explanationText;
+
+      if (selectedIdx === correctIdx) {
+        btnElement.classList.add('correct');
+        const bonus = calcSpeedPoints(timeLeft);
+        correctCount++;
+        score += bonus;
+        expPoints.style.color = '#10b981';
+        expPoints.textContent = `+${bonus.toFixed(1).replace('.', ',')} điểm (${timeLeft}s)`;
+      } else {
+        allButtons[correctIdx].classList.add('correct');
+        if (selectedIdx >= 0 && btnElement) {
+          btnElement.classList.add('wrong');
+          expPoints.style.color = '#ef4444';
+          expPoints.textContent = '+0 điểm';
+        } else {
+          expPoints.style.color = '#fca5a5';
+          expPoints.textContent = 'Hết giờ • +0 điểm';
+        }
+      }
+
+      nextBtn.textContent = currentIndex + 1 < TOTAL_QUESTIONS ? 'CÂU TIẾP THEO' : 'XEM KẾT QUẢ';
+      expBox.classList.remove('hidden');
+
+      document.getElementById('q-score').textContent = `${score.toFixed(1).replace('.', ',')} điểm`;
+      document.getElementById('q-progress').style.width = `${((currentIndex + 1) / TOTAL_QUESTIONS) * 100}%`;
+    }
+
+    function goNextQuestion() {
+      currentIndex++;
+      if (currentIndex < TOTAL_QUESTIONS) {
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.remove('hidden');
+
+      const acc = Math.round((correctCount / TOTAL_QUESTIONS) * 100);
+      document.getElementById('res-name').textContent = playerName.toUpperCase();
+      document.getElementById('res-score').textContent = `${score.toFixed(1).replace('.', ',')} điểm`;
+      document.getElementById('res-correct').textContent = `${correctCount} / ${TOTAL_QUESTIONS}`;
+      document.getElementById('res-accuracy').textContent = `${acc}%`;
+    }
+  </script>
+</body>
+</html>
